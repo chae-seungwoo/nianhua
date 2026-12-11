@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>拈花 · Nian Hua — Welcome to Your Garden</title>
+  <meta name="description" content="拈花 · Nian Hua — An interactive fine-art botanical garden on delicate notebook paper." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+SC:wght@300;400;500;600&family=Pinyon+Script&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous" defer></script>
+</head>
+<body>
+  <!-- 轻盈草木笔记本内页纸纹叠加层 -->
+  <div class="paper-grain-overlay" aria-hidden="true"></div>
+
+  <!-- 奥蕾莉亚风极简欢迎页：点击 Enter 后放大旁侧盛开牡丹、视觉潜入花心进入主界面 -->
+  <section id="welcome-screen" class="welcome-screen" aria-label="Welcome to Nian Hua">
+    <div class="welcome-paper-bg" aria-hidden="true"></div>
+    <canvas id="welcome-flower-canvas" class="welcome-flower-canvas" aria-hidden="true"></canvas>
+    <div id="welcome-heart-veil" class="welcome-heart-veil" aria-hidden="true"></div>
+
+    <div class="welcome-layout">
+      <div class="welcome-copy">
+        <div class="welcome-brand-row">
+          <span class="welcome-mark" aria-hidden="true">✦</span>
+          <h1 class="welcome-brand-zh">拈花</h1>
+          <span class="welcome-brand-rule" aria-hidden="true"></span>
+          <span class="welcome-brand-en">NIAN HUA ATELIER</span>
+        </div>
+
+        <p id="welcome-eyebrow" class="welcome-eyebrow">BOTANICAL FORM IN MOTION</p>
+        <p class="welcome-script">Welcome to your garden.</p>
+        <p class="welcome-desc">
+          A quiet study of living blooms on botanical notebook paper.<br />
+          Step inside the petals as they unfold.
+        </p>
+
+        <div class="welcome-cta-row">
+          <button id="enter-garden-btn" class="enter-btn" type="button">
+            <span>Enter the Garden</span>
+            <span class="enter-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="welcome-flower-anchor" class="welcome-stage-anchor" aria-hidden="true">
+        <span class="welcome-caption">No. 01 · Paeonia in motion</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主画廊舞台 -->
+  <main id="app-shell" class="app-shell" aria-hidden="true">
+    <header class="gallery-header">
+      <div class="brand-area">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div class="brand-text">
+          <span class="brand-zh">拈花</span>
+          <span class="brand-en">NIAN HUA</span>
+        </div>
+      </div>
+
+      <nav id="species-nav" class="species-nav" aria-label="选择 12 种名花标本"></nav>
+
+      <div class="header-actions">
+        <button id="photo-feature-btn" class="hairline-btn btn-photo-feature" type="button" title="定格花景并放入照片/合照，满开弹出">
+          <span class="photo-dot" aria-hidden="true"></span>
+          <span class="btn-label">藏照</span>
+        </button>
+        <button id="basket-btn" class="hairline-btn basket-btn" type="button" title="查看已保存的作品花篮，随时重新把玩">
+          <span class="btn-label">花篮</span>
+          <span id="basket-count" class="basket-count">0</span>
+        </button>
+        <button id="share-btn" class="hairline-btn" type="button" title="分享当前花景链接、海报与作品集用量统计">
+          <span aria-hidden="true">↗</span>
+          <span class="btn-label">分享</span>
+        </button>
+        <button id="showcase-btn" class="hairline-btn" type="button" title="纯净展示（隐藏其他菜单，仅保留花朵与英文排版）">
+          <span aria-hidden="true">✧</span>
+          <span class="btn-label">纯净</span>
+        </button>
+        <button id="mute-btn" class="hairline-btn icon-only-btn" type="button" title="开关风铃音效" aria-label="音效">
+          <span aria-hidden="true">♪</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="garden-stage" class="garden-stage" aria-label="拈花互动舞台">
+      <div id="bg-stack" class="bg-stack" aria-hidden="true"></div>
+
+      <!-- 纯净展示模式左上角轻雅品牌标 -->
+      <div class="showcase-brand" aria-hidden="true">
+        <span class="brand-mark">✦</span>
+        <span class="showcase-zh">拈花</span>
+        <span class="showcase-en">NIAN HUA</span>
+      </div>
+
+      <!-- 左侧极简杂志排版 -->
+      <div class="editorial-left" aria-hidden="true">
+        <div class="editorial-kicker-row">
+          <span class="kicker-rule"></span>
+          <span id="editorial-index" class="editorial-index">BLOOM / 01</span>
+        </div>
+        <div id="editorial-script" class="editorial-script">In full bloom.</div>
+        <p id="editorial-note" class="editorial-note">A soft unfurling in warm daylight.</p>
+        <p id="editorial-view-tag" class="editorial-hashtag">Top View · Botanical Notebook</p>
+      </div>
+
+      <!-- 右侧极简植物标本信息 -->
+      <div class="editorial-right" aria-hidden="true">
+        <span id="specimen-code" class="specimen-code">01</span>
+        <h2 id="specimen-name" class="specimen-name">牡丹</h2>
+        <p id="specimen-latin" class="specimen-latin">Peony · Paeonia</p>
+        <div class="specimen-divider"></div>
+        <span class="specimen-meta-label">FLOWER LANGUAGE</span>
+        <p id="specimen-lang" class="specimen-lang">富贵 · 圆满</p>
+        <p id="specimen-tag" class="specimen-script-tag">Botanical Poetry</p>
+      </div>
+
+      <!-- 主 60fps 摄影级花朵画布 -->
+      <canvas id="stage-canvas" class="stage-canvas"></canvas>
+
+      <!-- 花心藏照提示小胶囊 -->
+      <button id="hidden-memory-pill" class="hidden-memory-pill" type="button" aria-hidden="true">
+        <span class="memory-spark" aria-hidden="true">✦</span>
+        <span>合照已藏入花心 · 张开五指或点此满开即可弹出</span>
+      </button>
+
+      <!-- 花中合照：花朵 5 指满开时从花心优雅弹出的 INS 拍立得相框 -->
+      <div id="photo-popup-card" class="photo-popup-card" aria-hidden="true">
+        <div class="polaroid-frame">
+          <div class="polaroid-img-wrap">
+            <img id="photo-popup-img" class="polaroid-img" alt="花中记忆合照" />
+          </div>
+          <div class="polaroid-footer">
+            <span class="polaroid-script">Bloomed with you.</span>
+            <span id="polaroid-meta" class="polaroid-meta">01 PEONY</span>
+          </div>
+          <div class="polaroid-actions">
+            <button id="polaroid-replace-btn" class="polaroid-mini-btn" type="button">换照片</button>
+            <button id="polaroid-hide-btn" class="polaroid-mini-btn" type="button">合苞藏起</button>
+            <button id="polaroid-unlock-btn" class="polaroid-mini-btn" type="button">重新布景</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 「花中藏照」抽屉面板 -->
+      <aside id="photo-drawer" class="side-drawer" aria-hidden="true">
+        <div class="drawer-head">
+          <div>
+            <strong>花中藏照</strong>
+            <em>Memory in Bloom</em>
+          </div>
+          <button id="drawer-close-btn" class="icon-close-btn" type="button" aria-label="关闭面板">✕</button>
+        </div>
+
+        <div class="drawer-body">
+          <div id="drawer-status-pill" class="drawer-status-pill">步骤 1：布好花景，比 OK 或直接选图自动定格</div>
+
+          <input id="photo-file-input" type="file" accept="image/*" hidden />
+          <div id="photo-dropzone" class="photo-dropzone" role="button" tabindex="0">
+            <span class="dropzone-icon" aria-hidden="true">＋</span>
+            <span class="dropzone-main">点击选择照片或合照</span>
+            <span class="dropzone-sub">支持拖拽图片 · 本地浏览器运行不上传</span>
+          </div>
+
+          <div class="drawer-btn-row">
+            <button id="btn-sample-photo" class="drawer-btn" type="button">体验示例合照</button>
+            <button id="btn-lock-toggle" class="drawer-btn" type="button">定格当前花景</button>
+          </div>
+
+          <p class="drawer-tip">
+            放入照片后花朵自动轻合藏起合照；伸出 <strong>1 → 5 根手指</strong>（或点底栏 <strong>5</strong>）满开，合照即从花心优雅弹出。
+          </p>
+        </div>
+      </aside>
+
+      <!-- 「花篮」作品收藏夹抽屉（保存设计好的花景，随时查看与重新加载把玩） -->
+      <aside id="basket-drawer" class="side-drawer basket-drawer" aria-hidden="true">
+        <div class="drawer-head">
+          <div>
+            <strong>我的花篮</strong>
+            <em>Saved Creations</em>
+          </div>
+          <button id="basket-close-btn" class="icon-close-btn" type="button" aria-label="关闭花篮">✕</button>
+        </div>
+
+        <div class="drawer-body">
+          <button id="btn-save-to-basket" class="drawer-primary-btn" type="button">＋ 将当前花景存入花篮</button>
+          <ul id="basket-list" class="basket-gallery-list">
+            <li class="basket-empty">花篮还是空的，布置好喜欢的花景后点击上方「存入花篮」，随时回来重温把玩。</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- 「分享与作品集数据」弹窗（参考圣诞树分享卡片 + 后端统计接入就绪） -->
+      <div id="share-modal" class="share-modal" aria-hidden="true" role="dialog" aria-label="分享作品与用量统计">
+        <div class="share-card">
+          <div class="drawer-head">
+            <div>
+              <strong>分享你的花景</strong>
+              <em>Share &amp; Atelier Insights</em>
+            </div>
+            <button id="share-close-btn" class="icon-close-btn" type="button" aria-label="关闭分享">✕</button>
+          </div>
+
+          <div class="share-body">
+            <div class="share-poster-preview">
+              <img id="share-poster-img" class="share-poster-img" alt="作品分享海报预览" />
+            </div>
+
+            <div class="share-link-row">
+              <input id="share-link-input" class="share-link-input" type="text" readonly aria-label="分享链接" />
+              <button id="btn-copy-link" class="drawer-primary-btn compact-btn" type="button">复制链接</button>
+            </div>
+
+            <div class="drawer-btn-row">
+              <button id="btn-download-poster" class="drawer-btn is-active" type="button">下载高清海报</button>
+              <button id="btn-save-from-share" class="drawer-btn" type="button">同步存入花篮</button>
+            </div>
+
+            <!-- 作品集使用量统计模块（支持 1 行填入后端 endpoint 实时汇总全站客户用量） -->
+            <div class="telemetry-box">
+              <div class="telemetry-head">
+                <span>作品集使用统计</span>
+                <span id="telemetry-mode-tag" class="telemetry-tag">本地计数 · 后端接口就绪</span>
+              </div>
+              <div class="telemetry-grid">
+                <div class="stat-cell">
+                  <strong id="stat-visits">1</strong>
+                  <span>访问次数</span>
+                </div>
+                <div class="stat-cell">
+                  <strong id="stat-blooms">1</strong>
+                  <span>绽放互动</span>
+                </div>
+                <div class="stat-cell">
+                  <strong id="stat-saves">0</strong>
+                  <span>花篮收藏</span>
+                </div>
+                <div class="stat-cell">
+                  <strong id="stat-shares">0</strong>
+                  <span>分享传播</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 纯净展示退出浮钮 -->
+      <button id="exit-showcase-btn" class="exit-showcase-btn" type="button" title="退出纯净展示 (Esc)">
+        <span>退出纯净</span>
+        <em>Exit</em>
+      </button>
+
+      <!-- 左下角可收起极简手势监测小窗 -->
+      <aside id="camera-dock" class="camera-dock" aria-label="手势实时监测">
+        <div class="camera-dock-bar">
+          <span id="mode-badge" class="mode-badge">准备中</span>
+          <button id="camera-toggle-btn" class="dock-toggle-btn" type="button">收起</button>
+        </div>
+
+        <div class="camera-dock-body">
+          <div class="camera-frame">
+            <video id="camera-video" class="camera-video" playsinline muted autoplay></video>
+            <canvas id="camera-overlay" class="camera-overlay" aria-hidden="true"></canvas>
+
+            <div class="gesture-gauge">
+              <div class="gauge-row">
+                <span id="gauge-title" class="gauge-label">5 指 · 满开</span>
+                <span id="gauge-dots" class="gauge-dots" aria-hidden="true">● ● ● ● ●</span>
+              </div>
+              <div class="gauge-track"><div id="gauge-fill" class="gauge-fill" style="width: 100%;"></div></div>
+              <div class="gauge-sub">
+                <span id="gauge-hand2">0–5指逐瓣开 · OK藏照 · 挥手开片</span>
+              </div>
+            </div>
+
+            <div id="camera-fallback" class="camera-fallback">
+              <p id="camera-status-text" class="fallback-text">点下方「苞 1 2 3 4 5」逐瓣控开，切「成片」划屏向任意方向挥开一片花</p>
+              <button id="retry-camera-btn" class="retry-btn" type="button">开启摄像头</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 轻提示气泡 -->
+      <div id="garden-toast" class="garden-toast" role="status" aria-live="polite"></div>
+
+      <!-- 底部极简 INS 细线创作控制条 -->
+      <footer class="control-bar" aria-label="绽放模式、视角、0-5 瓣度、大小与纸纹控制">
+        <!-- 左侧：单朵/成片 + 逐一开/一起开 + 俯视/正视视角 + 5 种纸纹 -->
+        <div class="control-group mode-paper-group">
+          <div class="mode-left">
+            <div class="segmented" role="group" aria-label="绽放模式">
+              <button id="mode-solo-btn" class="seg-btn active" type="button" title="单朵固定居中静赏">单朵</button>
+              <button id="mode-field-btn" class="seg-btn" type="button" title="成片花海：向任意方向挥手或划屏顺势开出一片花">成片</button>
+            </div>
+            <div id="field-style-toggle" class="segmented segmented-sub is-hidden" role="group" aria-label="成片盛开方式">
+              <button id="style-seq-btn" class="seg-btn active" type="button">逐一开</button>
+              <button id="style-sync-btn" class="seg-btn" type="button">一起开</button>
+            </div>
+            <div class="segmented" role="group" aria-label="盛开视角">
+              <button id="view-top-btn" class="seg-btn active" type="button" title="俯视图：盛放后展示饱满正面花冠">俯视</button>
+              <button id="view-front-btn" class="seg-btn" type="button" title="正视图：保持立姿花萼视角，花瓣从两侧层层展开">正视</button>
+            </div>
+          </div>
+          <div id="bg-dock" class="paper-dock" role="group" aria-label="切换纸纹背景"></div>
+        </div>
+
+        <!-- 中间：0–5 指/瓣数逐级控制 + 大小调节 -->
+        <div class="control-group middle-group">
+          <div class="petal-stepper" role="group" aria-label="0到5指逐瓣开放控制">
+            <span class="stepper-label">开瓣</span>
+            <button class="petal-step-btn" data-step="0" type="button" title="0 指握拳：紧含花苞">苞</button>
+            <button class="petal-step-btn" data-step="1" type="button" title="1 根手指：内瓣微启">1</button>
+            <button class="petal-step-btn" data-step="2" type="button" title="2 根手指：内瓣对称舒开">2</button>
+            <button class="petal-step-btn" data-step="3" type="button" title="3 根手指：中瓣层层展开">3</button>
+            <button class="petal-step-btn" data-step="4" type="button" title="4 根手指：外瓣丰盈将满">4</button>
+            <button class="petal-step-btn active" data-step="5" type="button" title="5 指全张：完整盛放">5</button>
+          </div>
+          <label class="slider-item" for="size-slider">
+            <span class="slider-name">大小</span>
+            <input id="size-slider" type="range" min="50" max="180" value="100" step="2" />
+            <span id="size-value" class="slider-val">100%</span>
+          </label>
+        </div>
+
+        <!-- 右侧：快捷花团、存入花篮与重置 -->
+        <div class="control-group actions-group">
+          <button id="btn-save-quick" class="text-btn" type="button" title="把当前设计好的花景存入花篮">存入花篮</button>
+          <button id="btn-add-cluster" class="text-btn" type="button" title="开出一团当前花">开一团</button>
+          <button id="btn-mix-cluster" class="text-btn" type="button" title="多种名花混搭成团">混花团</button>
+          <button id="btn-clear" class="text-btn is-muted-btn" type="button" title="回归单朵居中">重置</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
